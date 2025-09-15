@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WanderSync</title>
+    <link rel="icon" type="image/png" href="/static/favicon.png" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0070f3;
+            --primary-dark: #0051cc;
+            --secondary: #7c3aed;
+            --accent: #10b981;
+            --accent-dark: #059669;
+            --background: #fafafa;
+            --surface: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border: #e5e5e5;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            /* Changed to white background with subtle green gradient on right side */
+            background: linear-gradient(to right, #ffffff 0%, #ffffff 70%, rgba(16, 185, 129, 0.1) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Updated floating particles for subtle white background effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.03) 0%, transparent 50%);
+            animation: floatingParticles 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes floatingParticles {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+                opacity: 1;
+            }
+
+            50% {
+                transform: translateY(-20px);
+                opacity: 0.8;
+            }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .chat-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: slideUp 0.8s ease-out;
+            position: relative;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .chat-header {
+            /* Changed header background to orange gradient */
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #dc2626 100%);
+            padding: 32px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .chat-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 4s infinite;
+        }
+
+        .chat-header::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(270deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: shimmerReverse 6s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                left: -100%;
+            }
+
+            100% {
+                left: 100%;
+            }
+        }
+
+        @keyframes shimmerReverse {
+            0% {
+                right: -100%;
+            }
+
+            100% {
+                right: 100%;
+            }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+        }
+
+        .view-all-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            animation: buttonFloat 3s ease-in-out infinite;
+            z-index: 3;
+        }
+
+        .view-all-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes buttonFloat {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+
+        .chat-header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            animation: titleGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            from {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+
+            to {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 0 20px rgba(255, 255, 255, 0.3);
+            }
+        }
+
+        .chat-header .icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            /* Removed rotation animation, kept only bounce */
+            animation: bounce 2s infinite;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-10px);
+            }
+
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .chat-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            font-weight: 400;
+            animation: textPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes textPulse {
+
+            0%,
+            100% {
+                opacity: 0.9;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .chat-box {
+            padding: 32px;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .messages {
+            flex-grow: 1;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            /* Changed to pure white background for eye comfort */
+            background: #ffffff;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            border: 1px solid #f3f4f6;
+            /* Softer shadow for eye comfort */
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: transparent;
+            border-radius: 4px;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            /* Updated scrollbar to match orange theme */
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+
+        .messages::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #ea580c, #dc2626);
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: messageSlide 0.6s ease-out;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-30px) scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+            animation: messageSlideRight 0.6s ease-out;
+        }
+
+        @keyframes messageSlideRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px) scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            animation: avatarPulse 3s infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes avatarPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(0, 112, 243, 0.4);
+            }
+
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(0, 112, 243, 0);
+            }
+        }
+
+        .bot-avatar {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .user-avatar {
+            background: linear-gradient(135deg, #dc2626, #ea580c);
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .message-content {
+            /* Pure white background for better eye comfort */
+            background: #ffffff;
+            padding: 16px 20px;
+            border-radius: 18px;
+            max-width: 70%;
+            /* Softer shadow for relaxed appearance */
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid #f3f4f6;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        /* Softer hover effect */
+        .message-content:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .message.user .message-content {
+            /* Updated user message to match orange theme */
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            border: none;
+        }
+
+        .message.bot .message-content {
+            color: var(--text-primary);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            color: var(--text-secondary);
+            font-style: italic;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            /* Updated typing dots to orange theme */
+            background: #f97316;
+            border-radius: 50%;
+            animation: typingDot 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes typingDot {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+                opacity: 0.5;
+            }
+
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .input-area {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .voice-button {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .voice-button:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .voice-button:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .voice-button.listening {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .input-wrapper {
+            flex-grow: 1;
+            position: relative;
+        }
+
+        .input-area input {
+            width: 100%;
+            padding: 16px 24px;
+            border: 2px solid #f3f4f6;
+            border-radius: 50px;
+            font-size: 16px;
+            font-family: inherit;
+            /* Pure white background */
+            background: #ffffff;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        /* Updated input focus to orange theme */
+        .input-area input:focus {
+            border-color: #f97316;
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.1), 0 0 15px rgba(249, 115, 22, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .send-button {
+            width: 56px;
+            height: 56px;
+            /* Updated send button to orange theme */
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            /* Softer shadow */
+            box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Updated send button hover with orange glow */
+        .send-button:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+        }
+
+        .send-button:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .send-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s ease, height 0.3s ease;
+        }
+
+        .send-button:active::before {
+            width: 100px;
+            height: 100px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .chat-header {
+                padding: 24px;
+            }
+
+            .chat-header h1 {
+                font-size: 2rem;
+            }
+
+            .chat-box {
+                padding: 20px;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            /* Responsive adjustments for View All button */
+            .view-all-btn {
+                top: 15px;
+                right: 15px;
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+        }
+
+        .welcome-animation {
+            animation: welcomePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes welcomePulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        /* Updated floating elements for white background */
+        .floating-element {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: rgba(16, 185, 129, 0.08);
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .floating-element:nth-child(1) {
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-element:nth-child(2) {
+            top: 20%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .floating-element:nth-child(3) {
+            bottom: 20%;
+            left: 15%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+                opacity: 0.2;
+            }
+
+            50% {
+                transform: translateY(-15px);
+                opacity: 0.4;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Added floating elements for enhanced visual appeal -->
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+
+    <div class="container">
+        <div class="chat-container">
+            <div class="chat-header">
+                <!-- Added View All button in top right corner -->
+                <button class="view-all-btn" type="button" onclick="viewAllItineraries()">
+                    <i class="fas fa-list"></i> View All
+                </button>
+
+                <div class="header-content">
+                    <div class="icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h1>WanderSync</h1>
+                    <p>Your AI-Powered Travel Companion</p>
+                </div>
+            </div>
+            <div class="chat-box">
+                <div class="messages" id="messages">
+                    <div class="message bot welcome-animation">
+                        <div class="message-avatar bot-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <strong>🌟 Welcome!</strong><br>
+                            Hi there! I'm your AI travel assistant. Where would you like to explore next?
+                        </div>
+                    </div>
+                </div>
+                <div class="typing-indicator" id="typing">
+                    <div class="message-avatar bot-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div>
+                        <span>AI is thinking</span>
+                        <div class="typing-dots">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="input-area">
+                    <div class="input-wrapper">
+                        <input type="text" id="user_input" placeholder="Type your message..." />
+                    </div>
+                    <button onclick="startVoiceInput()" class="voice-button" id="voice-btn">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button onclick="sendMessage()" class="send-button">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const messagesDiv = document.getElementById("messages");
+        const typingDiv = document.getElementById("typing");
+        let travelState = {
+            country: null,
+            budget: null,
+            people: null,
+            days: null,
+            interests: []
+        };
+
+        function viewAllItineraries() {
+            // Add visual feedback
+            const btn = document.querySelector('.view-all-btn');
+            btn.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                btn.style.transform = '';
+            }, 150);
+
+            // Redirect to trips page on React app
+            window.location.href = 'http://localhost:5173/trips';
+        }
+
+        function sendMessage() {
+            const userInput = document.getElementById("user_input").value;
+            if (userInput.trim() === "") return;
+
+            // Add user message with animation
+            const userMessage = document.createElement('div');
+            userMessage.className = 'message user';
+            userMessage.innerHTML = `
+                <div class="message-avatar user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="message-content">${userInput}</div>
+            `;
+            messagesDiv.appendChild(userMessage);
+
+            document.getElementById("user_input").value = '';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+            // Show typing indicator
+            typingDiv.style.display = "flex";
+
+            // Simulate thinking delay
+            setTimeout(() => {
+                typingDiv.style.display = "none";
+                handleUserInput(userInput);
+            }, 1500);
+        }
+
+        function handleUserInput(userInput) {
+            if (!travelState.country) {
+                travelState.country = userInput;
+                getResponse("🎯 Excellent choice! What's your budget for this amazing adventure?", "💰");
+            } else if (!travelState.budget) {
+                travelState.budget = userInput;
+                getResponse("👥 Perfect! How many travelers will be joining this journey?", "🧳");
+            } else if (!travelState.people) {
+                travelState.people = userInput;
+                getResponse("📅 Great! How many days are you planning to stay?", "⏰");
+            } else if (!travelState.days) {
+                travelState.days = userInput;
+                getResponse("🎨 What are your interests? (e.g., hiking, food, culture - separate with commas)", "✨");
+            } else if (travelState.interests.length === 0) {
+                travelState.interests = userInput.split(',').map(i => i.trim()).filter(i => i);
+                getResponse("✨ Fantastic! Let me create your personalized travel itinerary based on your interests...", "🎨");
+                setTimeout(generateItinerary, 2000);
+            }
+        }
+
+        function getResponse(message, emoji = "🤖") {
+            const botMessage = document.createElement('div');
+            botMessage.className = 'message bot';
+            botMessage.innerHTML = `
+                <div class="message-avatar bot-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <strong>${emoji} AI Assistant</strong><br>
+                    ${message}
+                </div>
+            `;
+            messagesDiv.appendChild(botMessage);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function generateItinerary() {
+            typingDiv.style.display = "flex";
+
+            fetch("/generate_itinerary", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: 'include',
+                body: JSON.stringify(travelState)
+            })
+                .then(response => {
+                    typingDiv.style.display = "none";
+                    if (response.ok) {
+                        return response.json();
+                    } else {
+                        return response.json().then(err => { throw new Error(err.error); });
+                    }
+                })
+                .then(data => {
+                    if (data.redirect) {
+                        window.location.href = data.redirect;
+                    } else {
+                        // Fallback, but not used
+                    }
+                })
+                .catch(error => {
+                    typingDiv.style.display = "none";
+                    const errorMessage = document.createElement('div');
+                    errorMessage.className = 'message bot';
+                    errorMessage.innerHTML = `
+                    <div class="message-avatar bot-avatar">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="message-content">
+                        <strong>⚠️ Oops!</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+                    messagesDiv.appendChild(errorMessage);
+                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                });
+        }
+
+        // Enhanced enter key functionality
+        document.getElementById("user_input").addEventListener("keypress", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Add focus animation to input
+        const input = document.getElementById("user_input");
+        input.addEventListener("focus", function () {
+            this.parentElement.style.transform = "scale(1.02)";
+        });
+
+        input.addEventListener("blur", function () {
+            this.parentElement.style.transform = "scale(1)";
+        });
+
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.style.position = 'fixed';
+            particle.style.width = Math.random() * 4 + 2 + 'px';
+            particle.style.height = particle.style.width;
+            particle.style.background = 'rgba(255, 255, 255, 0.3)';
+            particle.style.borderRadius = '50%';
+            particle.style.left = Math.random() * window.innerWidth + 'px';
+            particle.style.top = window.innerHeight + 'px';
+            particle.style.pointerEvents = 'none';
+            particle.style.zIndex = '0';
+
+            document.body.appendChild(particle);
+
+            const animation = particle.animate([
+                { transform: 'translateY(0px)', opacity: 1 },
+                { transform: `translateY(-${window.innerHeight + 100}px)`, opacity: 0 }
+            ], {
+                duration: Math.random() * 3000 + 2000,
+                easing: 'linear'
+            });
+
+            animation.onfinish = () => particle.remove();
+        }
+
+        // Voice input functionality
+        let recognition = null;
+        let isListening = false;
+
+        function startVoiceInput() {
+            const voiceBtn = document.getElementById('voice-btn');
+
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Speech recognition is not supported in this browser. Please use Chrome, Edge, or Safari.');
+                return;
+            }
+
+            if (isListening) {
+                stopVoiceInput();
+                return;
+            }
+
+            // Initialize recognition
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = function () {
+                isListening = true;
+                voiceBtn.classList.add('listening');
+                voiceBtn.innerHTML = '<i class="fas fa-stop"></i>';
+                console.log('Voice recognition started');
+            };
+
+            recognition.onresult = function (event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('user_input').value = transcript;
+                console.log('Transcript:', transcript);
+            };
+
+            recognition.onerror = function (event) {
+                console.error('Speech recognition error:', event.error);
+                stopVoiceInput();
+                if (event.error === 'not-allowed') {
+                    alert('Microphone access denied. Please allow microphone access and try again.');
+                } else {
+                    alert('Speech recognition error: ' + event.error);
+                }
+            };
+
+            recognition.onend = function () {
+                stopVoiceInput();
+            };
+
+            try {
+                recognition.start();
+            } catch (error) {
+                console.error('Error starting recognition:', error);
+                alert('Error starting voice recognition. Please try again.');
+            }
+        }
+
+        function stopVoiceInput() {
+            if (recognition && isListening) {
+                recognition.stop();
+            }
+            isListening = false;
+            const voiceBtn = document.getElementById('voice-btn');
+            voiceBtn.classList.remove('listening');
+            voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+        }
+
+        // Create particles periodically
+        setInterval(createParticle, 300);
+    </script>
+</body>
+
+</html>

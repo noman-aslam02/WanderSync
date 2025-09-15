@@ -1,0 +1,5 @@
+- [ ] Rename mogodb.py to mongodb.py (fix typo)
+- [ ] Remove mogodb.py as it's duplicate routes with app.py
+- [ ] Remove instance/wandersyn.db and rename wandersync.db to consistent name or remove both since using MongoDB
+- [ ] Move hardcoded API keys in app.py to environment variables
+- [ ] Commit changes and push to GitHub

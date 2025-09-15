@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Travel Plan - WanderSync</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0070f3;
+            --primary-dark: #0051cc;
+            --secondary: #7c3aed;
+            --background: #ffffff;
+            --surface: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border: #e5e5e5;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            /* Changed from gradient background to white with green smoke effect */
+            background: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Added green smoke effect positioned in middle-right area */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 25%;
+            right: -10%;
+            width: 60%;
+            height: 50%;
+            background: radial-gradient(ellipse at center,
+                    rgba(34, 197, 94, 0.15) 0%,
+                    rgba(34, 197, 94, 0.08) 30%,
+                    rgba(34, 197, 94, 0.04) 50%,
+                    transparent 70%);
+            border-radius: 50%;
+            filter: blur(40px);
+            z-index: -1;
+            animation: smokeFloat 8s ease-in-out infinite;
+        }
+
+        /* Added secondary smoke layer for more prominent effect */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 35%;
+            right: -5%;
+            width: 45%;
+            height: 40%;
+            background: radial-gradient(ellipse at center,
+                    rgba(16, 185, 129, 0.12) 0%,
+                    rgba(16, 185, 129, 0.06) 40%,
+                    transparent 70%);
+            border-radius: 50%;
+            filter: blur(30px);
+            z-index: -1;
+            animation: smokeFloat 10s ease-in-out infinite reverse;
+        }
+
+        @keyframes smokeFloat {
+
+            0%,
+            100% {
+                transform: translateY(0px) scale(1);
+                opacity: 0.6;
+            }
+
+            50% {
+                transform: translateY(-20px) scale(1.05);
+                opacity: 0.8;
+            }
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .plan-container {
+            background: var(--surface);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .plan-header {
+            /* Changed from blue-purple gradient to orange gradient */
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ff8c42 100%);
+            padding: 32px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .plan-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                left: -100%;
+            }
+
+            100% {
+                left: 100%;
+            }
+        }
+
+        .plan-header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .plan-header .icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            /* Removed rotation animation, kept only gentle bounce */
+            animation: gentleBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes gentleBounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .plan-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .plan-content {
+            padding: 32px;
+        }
+
+        .itinerary {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 0;
+            margin-bottom: 32px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+
+        .itinerary-content {
+            padding: 24px;
+            white-space: pre-wrap;
+            line-height: 1.8;
+            font-size: 1rem;
+        }
+
+        .summary-section {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 24px;
+            margin: -24px -24px 24px -24px;
+            border-bottom: 1px solid var(--border);
+            border-radius: 16px 16px 0 0;
+        }
+
+        .summary-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .summary-text {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .day-section {
+            margin: 24px 0;
+            padding: 20px;
+            background: #fafbfc;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .day-section:hover {
+            transform: translateX(4px);
+            box-shadow: var(--shadow);
+        }
+
+        .day-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .day-number {
+            background: var(--primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .day-content {
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+
+        .activity-item {
+            margin: 12px 0;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .activity-item::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .budget-tip {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            border-left: 4px solid var(--warning);
+            font-size: 0.95rem;
+        }
+
+        .budget-tip::before {
+            content: '💡 ';
+            margin-right: 8px;
+        }
+
+        /* Added back button styling */
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 24px 0;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .plan-header {
+                padding: 24px;
+            }
+
+            .plan-header h1 {
+                font-size: 2rem;
+            }
+
+            .plan-content {
+                padding: 20px;
+            }
+
+            .itinerary {
+                padding: 0;
+            }
+
+            .itinerary-content {
+                padding: 20px;
+            }
+
+            .summary-section {
+                padding: 16px;
+                margin: -16px -16px 16px -16px;
+            }
+
+            .summary-title {
+                font-size: 1rem;
+            }
+
+            .summary-text {
+                line-height: 1.4;
+            }
+
+            .day-section {
+                padding: 16px;
+            }
+
+            .day-title {
+                font-size: 1.1rem;
+            }
+
+            .day-number {
+                width: 28px;
+                height: 28px;
+                font-size: 0.8rem;
+            }
+
+            .day-content {
+                line-height: 1.6;
+            }
+
+            .activity-item {
+                margin: 8px 0;
+                padding-left: 12px;
+            }
+
+            .budget-tip {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" data-attractions-images="{{ attractions_images | tojson }}"
+        data-hotels-images="{{ hotels_images | tojson }}">
+        <div class="plan-container">
+            <div class="plan-header">
+
+                <div class="icon">
+                    <i class="fas fa-map-marked-alt"></i>
+                </div>
+                <h1>Your Travel Plan</h1>
+                <p>Enjoy your personalized itinerary!</p>
+            </div>
+
+
+            <div class="plan-content">
+                <a href="/" class="back-button">
+                    <i class="fas fa-arrow-left"></i> Plan Another Trip
+                </a>
+                <div class="itinerary">
+                    <div class="itinerary-content" id="itinerary-content">
+                        {{ itinerary | safe }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const container = document.querySelector('.container');
+            const attractionsImages = JSON.parse(container.dataset.attractionsImages || '{}');
+            const hotelsImages = JSON.parse(container.dataset.hotelsImages || '{}');
+            const itineraryContent = document.getElementById('itinerary-content');
+            const rawText = itineraryContent.textContent.trim();
+
+            if (rawText) {
+                const lines = rawText.split('\n');
+                let formattedHTML = '';
+                let currentSection = '';
+
+                lines.forEach(line => {
+                    const trimmedLine = line.trim();
+
+                    if (trimmedLine.toLowerCase().startsWith('summary:')) {
+                        const summaryText = trimmedLine.substring(8).trim();
+                        formattedHTML += `
+                            <div class="summary-section">
+                                <div class="summary-title">
+                                    <i class="fas fa-info-circle"></i>
+                                    Trip Summary
+                                </div>
+                                <div class="summary-text">${summaryText}</div>
+                            </div>
+                        `;
+                    } else if (trimmedLine.match(/^Day \d+:/i)) {
+                        const dayMatch = trimmedLine.match(/^Day (\d+):\s*(.*)$/i);
+                        if (dayMatch) {
+                            const dayNumber = dayMatch[1];
+                            const dayTitle = dayMatch[2];
+                            formattedHTML += `
+                                <div class="day-section">
+                                    <div class="day-title">
+                                        <div class="day-number">${dayNumber}</div>
+                                        ${dayTitle}
+                                    </div>
+                                    <div class="day-content">
+                            `;
+                            currentSection = 'day';
+                        }
+                    } else if (trimmedLine.toLowerCase().includes('budget tip:')) {
+                        const tipText = trimmedLine.substring(trimmedLine.toLowerCase().indexOf('budget tip:') + 11).trim();
+                        formattedHTML += `<div class="budget-tip">${tipText}</div>`;
+                    } else if (trimmedLine.startsWith('-') || trimmedLine.startsWith('•')) {
+                        const activityText = trimmedLine.substring(1).trim();
+                        if (activityText) {
+                            const processedText = processTextWithImages(activityText);
+                            formattedHTML += `<div class="activity-item">${processedText}</div>`;
+                        }
+                    } else if (trimmedLine && currentSection === 'day') {
+                        const processedText = processTextWithImages(trimmedLine);
+                        formattedHTML += `<div class="activity-item">${processedText}</div>`;
+                    } else if (trimmedLine && !currentSection) {
+                        const processedText = processTextWithImages(trimmedLine);
+                        formattedHTML += `<p>${processedText}</p>`;
+                    }
+
+                    if (trimmedLine.match(/^Day \d+:/i) && currentSection === 'day') {
+                        formattedHTML = formattedHTML.replace(/<div class="day-content">$/, '</div></div><div class="day-section"><div class="day-title"><div class="day-number">' + trimmedLine.match(/^Day (\d+):/i)[1] + '</div>' + trimmedLine.substring(trimmedLine.indexOf(':') + 1).trim() + '</div><div class="day-content">');
+                    }
+                });
+
+                if (currentSection === 'day') {
+                    formattedHTML += '</div></div>';
+                }
+
+                itineraryContent.innerHTML = formattedHTML;
+            }
+        });
+
+        function processTextWithImages(text) {
+            let processedText = text;
+            const allImages = { ...attractionsImages, ...hotelsImages };
+            for (const place in allImages) {
+                const lowerPlace = place.toLowerCase();
+                const lowerText = processedText.toLowerCase();
+                if (lowerText.includes(lowerPlace)) {
+                    const images = allImages[place];
+                    if (images && images.length > 0) {
+                        let imageHTML = '';
+                        images.forEach(img => {
+                            imageHTML += `<img src="${img}" alt="${place}" style="width: 100px; height: 100px; margin: 5px; border-radius: 8px;">`;
+                        });
+                        const regex = new RegExp(place, 'i');
+                        processedText = processedText.replace(regex, `${place}<br>${imageHTML}`);
+                    }
+                } else {
+                    const words = place.split(' ');
+                    for (const word of words) {
+                        if (word.length > 3 && lowerText.includes(word.toLowerCase())) {
+                            const images = allImages[place];
+                            if (images && images.length > 0) {
+                                let imageHTML = '';
+                                images.forEach(img => {
+                                    imageHTML += `<img src="${img}" alt="${place}" style="width: 100px; height: 100px; margin: 5px; border-radius: 8px;">`;
+                                });
+                                const regex = new RegExp(word, 'i');
+                                processedText = processedText.replace(regex, `${word}<br>${imageHTML}`);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            return processedText;
+        }
+    </script>
+</body>
+
+</html>
